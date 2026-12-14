@@ -17,6 +17,8 @@ def caixa(fs):
     return b
 def folga(b, f):
     W, H = Image.open(f).size; d = int(W * .05); return (max(0, b[0] - d), max(0, b[1] - 6), min(W, b[2] + d), min(H, b[3] + 40))
+import shutil
+if os.path.exists(E + 'an-sku/f_0000.png'): shutil.copy(E + 'an-sku/f_0000.png', E + 'torre-cam.png')
 G = {'esq-t': [E + 'torre-imp-esq.png'] + sorted(glob.glob(E + 'torre-led-esq-*.png')), 'esq-i': [E + 'ilha-imp-esq.png'] + sorted(glob.glob(E + 'ilha-led-esq-*.png')), 'dir-t': [E + 'torre-imp-dir.png'] + sorted(glob.glob(E + 'torre-led-dir-*.png'))}
 feito = set()
 for k, fs in G.items():
@@ -29,7 +31,8 @@ for k, fs in G.items():
 for f in glob.glob(E + '*.png'):
     if f in feito or 'sim-' in f: continue
     im = Image.open(f).convert('RGBA'); n = os.path.basename(f)[:-4]
-    if not n.startswith('det'): im = suave(im.crop(folga(caixa([f]), f)))
+    if not n.startswith('det') and n != 'torre-cam': im = suave(im.crop(folga(caixa([f]), f)))
+    if n in ('det-camera', 'det-sensor', 'det-caixa'): im = im.crop({'det-camera': (170, 180, 1010, 1020), 'det-sensor': (250, 180, 950, 880), 'det-caixa': (190, 210, 990, 1010)}[n])
     im.save(O + n + '.webp', quality=88, method=6)
 for n in ('torre-imp-dir', 'torre-led-dir-3'):
     Image.open(O + n + '.webp').save(O + {'torre-imp-dir': 'cmp-imp', 'torre-led-dir-3': 'cmp-led'}[n] + '.webp', quality=88)

@@ -17,7 +17,7 @@ def marcas(m):
 
 
 telas = ''.join((S / f).read_text() for f in sorted(p.name for p in S.glob('s[0-9]*.html')))
-cont = iter(range(1, 99))
+cont = iter(range(2, 99))
 telas = re.sub(r'\|\(\d+\)\|', lambda m: '|(%02d)|' % next(cont), telas)       # numera pela ordem
 telas = re.sub(r'\{\{marcas (claro|escuro)\|([^|]*)\|([^}]*)\}\}', marcas, telas)
 shell = (S / 'shell.html').read_text()

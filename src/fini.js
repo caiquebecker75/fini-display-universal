@@ -1,4 +1,4 @@
-/* ===== interações da Fini: quadros, placa de LED ao vivo, 3D girável, liga e desliga, comparador ===== */
+/* ===== interações da Fini: quadros, 3D com escolha do modelo, vídeos ===== */
 (function(){
   'use strict';
   var html=document.documentElement,pdf=html.classList.contains('pdf'),cel=function(){return html.classList.contains('cel');};
@@ -21,58 +21,38 @@
   /* arte do LED desenhada ao vivo */
   var pronto=null;function arte(){return pronto||(pronto=window.Arte.carrega('assets/led/'));}
   var FR=47.5/128;
-  /* tela do filme: testeira e lateral no mesmo tempo, com a linha do tempo embaixo */
-  qs('.roteiro-led').forEach(function(sec){
-    var cs=qs('canvas',sec),tl=sec.querySelector('.rl-l'),li=qs('li',tl),t0=0,raf=0,ult=0,INI=[0,4,6,8,10,12];
-    function d(t){cs.forEach(function(c){Arte.led(c.getContext('2d'),c.width,c.height,t,c.dataset.led,95.8/176);});tl.style.setProperty('--p',(t/14*100)+'%');li.forEach(function(l,i){l.classList.toggle('on',t>=INI[i]&&t<(INI[i+1]||14));});}
-    li.forEach(function(l,i){l.addEventListener('click',function(e){e.stopPropagation();t0=performance.now()-INI[i]*1000;});});
-    if(pdf){arte().then(function(){d(7.3);});return;}
-    vendo(sec,function(){arte().then(function(){t0=performance.now();(function p(n){raf=requestAnimationFrame(p);if(n-ult<33)return;ult=n;d(((n-t0)/1000%14+14)%14);})(t0);});},function(){cancelAnimationFrame(raf);});
-  });
   /* 3D: só carrega quando a tela chega */
   var lib=false;function carrega3d(){if(lib)return;lib=true;var s=document.createElement('script');s.type='module';s.src='assets/3d/model-viewer.min.js';document.head.appendChild(s);}
-  qs('model-viewer[data-src]').forEach(function(mv){
-    var sec=mv.closest('.tela'),fig=mv.closest('figure');if(pdf){mv.remove();return;}
-    var cam=mv.getAttribute('camera-orbit');
+  /* escolha do display: um 3D só, que troca de modelo, com preço, medida e QR do escolhido */
+  qs('.escolha').forEach(function(sec){
+    var $=function(i){return document.getElementById(i);},mv=$('ecV'),fig=mv.closest('figure'),im=$('ecI'),f='torre',v='led',viu=false,alvo=[],raf=0,ult=0,t0=performance.now();
+    var M={'torre-impressa':['62 × 65 × 170','180 pacotes','R$ 499','torre-imp-esq'],'torre-led':['62 × 65 × 170','180 pacotes','R$ 1.500','torre-led-esq-0'],'ilha-impressa':['111 × 112 × 170','540 pacotes','R$ 1.996','ilha-imp-esq'],'ilha-led':['111 × 112 × 170','540 pacotes','R$ 6.000','ilha-led-esq-0'],'baixo-impresso':['62 × 65 × 90','70 pacotes','A combinar','baixo-esq']};
+    function id(){return f==='baixo'?'baixo-impresso':f+'-'+v;}
+    function mostra(){var k=id(),m=M[k],led=k.slice(-3)==='led';sec.classList.toggle('led',led);sec.classList.toggle('escuro',led);if(sec.classList.contains('ativa'))html.dataset.fundo=led?'escuro':'claro';
+      qs('[data-f]',sec).forEach(function(b){b.classList.toggle('on',b.dataset.f===f);});qs('[data-v]',sec).forEach(function(b){b.classList.toggle('on',(b.dataset.v==='led')===led);b.disabled=f==='baixo'&&b.dataset.v==='led';});
+      $('ecM').textContent=m[0];$('ecP').textContent=m[1];$('ecR').textContent=m[2];$('ecQ').src='assets/qr/'+k+'.svg';$('ecL').href='https://projetos.75lab.com.br/ar/fini-display-universal/?modelo='+k;
+      im.src='assets/render/'+m[3]+'.webp';im.alt='Display da Fini escolhido';alvo=[];fig.classList.remove('tres');if(viu)mv.src='assets/3d/'+k+'.glb';}
+    qs('[data-f]',sec).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();f=b.dataset.f;mostra();});});
+    qs('[data-v]',sec).forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();v=b.dataset.v;mostra();});});
+    if(pdf){mv.remove();return;}
     [['camera-controls',''],['auto-rotate',''],['auto-rotate-delay','1200'],['rotation-per-second','16deg'],['interaction-prompt','none'],['shadow-intensity','1'],['shadow-softness','.9'],['environment-image','assets/3d/supermercado.hdr'],['tone-mapping','neutral'],['min-camera-orbit','auto 30deg auto'],['max-camera-orbit','auto 90deg auto'],['touch-action','pan-y'],['disable-zoom','']].forEach(function(a){mv.setAttribute(a[0],a[1]);});
     ['pointerdown','click','wheel'].forEach(function(ev){mv.addEventListener(ev,function(e){e.stopPropagation();});});
-    mv.addEventListener('load',function(){if(mv.hasAttribute('data-vivo'))vivo(mv,sec);fig.classList.add('tres');});
-    vendo(sec,function(){carrega3d();if(!mv.src)mv.setAttribute('src',mv.dataset.src);else mv.setAttribute('camera-orbit',cam);});
+    mv.addEventListener('load',function(){alvo=[];
+      if(id().slice(-3)==='led')[['LED-lateral','lateral',384,1344],['LED-testeira','testeira',f==='ilha'?2112:1536,192]].forEach(function(a){var m=mv.model.materials.filter(function(x){return x.name===a[0];})[0];if(!m)return;var t=mv.createCanvasTexture(),c=t.source.element;c.width=a[2];c.height=a[3];m.emissiveTexture.setTexture(t);alvo.push({c:c,t:t,tipo:a[1]});});
+      fig.classList.add('tres');});
+    function d(n){var t=(n-t0)/1000;alvo.forEach(function(a){var g=a.c.getContext('2d'),w=a.c.width,h=a.c.height;g.setTransform(1,0,0,-1,0,h); /* o glTF lê a textura de baixo para cima */Arte.led(g,w,h,t,a.tipo,f==='ilha'?95.8/176:FR);a.t.source.update();});
+      if(alvo.length)sec.style.setProperty('--halo',CORES[Math.max(0,[4,6,8,10,12,14].findIndex(function(x){return t%14<x;}))]);}
+    vendo(sec,function(){mostra();carrega3d();if(!viu){viu=true;mv.src='assets/3d/'+id()+'.glb';}else if(mv.loaded)fig.classList.add('tres');arte().then(function(){cancelAnimationFrame(raf);(function p(n){raf=requestAnimationFrame(p);if(n-ult<40)return;ult=n;d(n);})(performance.now());});},function(){cancelAnimationFrame(raf);});
   });
-  /* placa de LED viva no 3D: o filme entra como textura e o botão corta e devolve a energia */
-  function vivo(mv,sec){
-    if(mv._vivo)return;mv._vivo=true;
-    var bt=sec.querySelector('.forca'),tx=bt.querySelector('b'),sm=bt.querySelector('small'),alvo=[];
-    [['LED-lateral','lateral',384,1344],['LED-testeira','testeira',1536,192]].forEach(function(a){
-      var m=mv.model.materials.filter(function(x){return x.name===a[0];})[0];if(!m)return;
-      var t=mv.createCanvasTexture(),c=t.source.element;c.width=a[2];c.height=a[3];m.emissiveTexture.setTexture(t);alvo.push({c:c,t:t,tipo:a[1]});});
-    var ligada=true,tR=-99,t0=performance.now(),raf=0,ult=0,NORMAL=4;
-    function d(n){
-      var u=(n-tR)/1000,t=(n-t0)/1000,cena;
-      alvo.forEach(function(a){var g=a.c.getContext('2d'),w=a.c.width,h=a.c.height;g.setTransform(1,0,0,-1,0,h); /* o glTF lê a textura de baixo para cima */
-        if(!ligada){g.fillStyle='#000';g.fillRect(0,0,w,h);}
-        else if(tR>0&&u<NORMAL)Arte.religa(g,w,h,u,a.tipo,FR);
-        else Arte.led(g,w,h,t,a.tipo,FR);
-        a.t.source.update();});
-      cena=Math.max(0,[4,6,8,10,12,14].findIndex(function(x){return t%14<x;}));
-      sec.style.setProperty('--halo',tR>0&&u<NORMAL?CORES[0]:CORES[cena]);
-      if(ligada&&tR>0){var r=u<NORMAL;tx.textContent=r?'Voltou na imagem normal':'Placa ligada';sm.textContent=r?'O filme segue sozinho':'Clique para desligar';}
-    }
-    bt.addEventListener('click',function(e){e.stopPropagation();ligada=!ligada;sec.classList.toggle('off',!ligada);bt.setAttribute('aria-pressed',ligada);
-      if(ligada){tR=performance.now();t0=tR+NORMAL*1000;}else{tx.textContent='Placa desligada';sm.textContent='Clique para ligar de novo';}});
-    arte().then(function(){vendo(sec,function(){(function p(n){raf=requestAnimationFrame(p);if(n-ult<40)return;ult=n;d(n);})(performance.now());},function(){cancelAnimationFrame(raf);});});
-  }
   /* vídeo: começa quando a tela entra */
   qs('.filme').forEach(function(sec){var v=sec.querySelector('video');if(pdf)return;
     vendo(sec,function(){try{v.currentTime=0;}catch(e){}var p=v.play();if(p&&p.catch)p.catch(function(){});},function(){v.pause();});});
-  /* comparador */
-  qs('[data-cmp]').forEach(function(c){
-    var sec=c.closest('.tela'),raf=0,mexeu=false,arr=false;
-    function poe(p){c.style.setProperty('--x',Math.max(0,Math.min(100,p))+'%');}
-    function pos(e){var r=c.getBoundingClientRect();return (e.clientX-r.left)/r.width*100;}
-    c.addEventListener('pointerdown',function(e){e.stopPropagation();arr=mexeu=true;cancelAnimationFrame(raf);c.setPointerCapture(e.pointerId);poe(pos(e));});
-    c.addEventListener('pointermove',function(e){if(arr)poe(pos(e));});c.addEventListener('pointerup',function(){arr=false;});c.addEventListener('click',function(e){e.stopPropagation();});
-    if(pdf){poe(50);return;}
-    vendo(sec,function(){if(mexeu)return;var t0=performance.now();(function p(t){var k=(t-t0)/1000;poe(k<1.2?50:50+36*Math.sin((k-1.2)*.9));raf=requestAnimationFrame(p);})(t0);},function(){cancelAnimationFrame(raf);});
+  /* animações do móvel: a lista de passos acompanha o vídeo, e clicar em um passo leva até ele */
+  qs('.mexe').forEach(function(sec){
+    var v=sec.querySelector('video'),b=qs('.mx-p button',sec),ini=b.map(function(x){return +x.dataset.i;}),raf=0;
+    if(pdf){var im=new Image();im.src=v.dataset.pdf;im.alt='';sec.insertBefore(im,v);v.remove();return;}
+    b.forEach(function(x,k){x.addEventListener('click',function(e){e.stopPropagation();v.currentTime=ini[k]+.01;v.play();});});
+    function p(){raf=requestAnimationFrame(p);var t=v.currentTime,T=v.duration||13,k=0;ini.forEach(function(x,j){if(t>=x)k=j;});b.forEach(function(x,j){x.classList.toggle('on',j===k);x.style.setProperty('--p',(j<k?100:j>k?0:Math.min(100,(t-ini[k])/((ini[k+1]||T)-ini[k])*100))+'%');});}
+    vendo(sec,function(){try{v.currentTime=0;}catch(e){}var q=v.play();if(q&&q.catch)q.catch(function(){});p();},function(){v.pause();cancelAnimationFrame(raf);});
   });
 })();

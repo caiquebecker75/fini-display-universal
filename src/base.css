@@ -2,7 +2,7 @@
 :root{
   --ink:#1E1466;--ink-2:#1E1466;--ink-3:#2E2483;--paper:#FFF4F8;--paper-2:#FFE3EE;--branco:#FFFFFF;
   --am:#FFE41A;--am-2:#FFC700;--vm:#FE2E7A;--vm-2:#C70E55;
-  --titulo:'Big Shoulders Display','Arial Narrow',sans-serif;--corpo:'Space Grotesk',Arial,sans-serif;--mono:'Space Mono',monospace;--bala:'Titan One','Big Shoulders Display',sans-serif;
+  --titulo:'Barlow Condensed','Arial Narrow',sans-serif;--corpo:'Barlow',Arial,sans-serif;--mono:'Barlow Semi Condensed','Barlow',sans-serif;--bala:'Titan One','Barlow Condensed',sans-serif;
   --linha:rgba(30,20,102,.16);--linha-cl:rgba(255,244,248,.24);
 }
 *{box-sizing:border-box;margin:0;padding:0}

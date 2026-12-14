@@ -119,6 +119,36 @@
     c.fillStyle = AMAR; c.fillRect(0, h * .93, w, h * .07);
   }
 
+  // ---------------------------------------------------------------- display de meia altura e campanhas de exemplo
+  function lateralBaixa(c, w, h, sabor) {
+    const s = SAB[sabor]; fundo(c, w, h, PINK);
+    [[.06, .24, .035], [.70, .24, .035], [.50, .05, .02], [.08, .52, .035]].forEach(b => brilho(c, w * b[0], h * b[1], w * b[2]));
+    letras(c, 'QUAL É A SUA', w / 2, h * .135, w * .84);
+    pilha(c, s.pilha, w, h, h * .80, w * .04, .4);
+    imagem(c, s.pac, w * .72, h * .61, w * .44, .09);
+    logo(c, w * .29, h * .33, w * .46, 1, -.04); letras(c, '?', w * .27, h * .66, 0, { tam: w * .40, amarelo: 1 });
+    imagem(c, s.balas[0], w * .88, h * .27, w * .20, .4);
+  }
+  function versoBaixo(c, w, h) {
+    const s = SAB.beijos; fundo(c, w, h, PINK); letras(c, 'QUAL É A SUA', w / 2, h * .17, w * .84); logo(c, w * .42, h * .43, w * .64, 1, -.03); letras(c, '?', w * .84, h * .52, 0, { tam: w * .36, amarelo: 1 }); pilha(c, s.pilha, w, h, h * .72, w * .05, .4);
+  }
+  const CAMP = { aulas: { cor: '#19A9E5', l1: 'LEVA NA', l2: 'MOCHILA', pac: ['ursinhos80', 'minhocas80'], pilha: 'pilha-minhocas', b: ['minhoca1', 'dentadura1'] }, pascoa: { cor: '#8A1FA0', l1: 'PÁSCOA', l2: 'COM FINI', pac: ['amoras80', 'beijos80'], pilha: 'pilha-beijos', b: ['beijo1', 'amora1'] } };
+  function campLateral(c, w, h, id) {
+    const s = CAMP[id]; fundo(c, w, h, s.cor, 'rgba(255,255,255,.32)');
+    [[.12, .035, .03], [.88, .03, .045], [.06, .33, .035], [.94, .36, .03]].forEach(b => brilho(c, w * b[0], h * b[1], w * b[2]));
+    letras(c, s.l1, w / 2, h * .125, w * .78, { max: w * .25 }); letras(c, s.l2, w / 2, h * .205, w * .86, { amarelo: 1 });
+    logo(c, w * .5, h * .315, w * .74, 1, -.03); pilha(c, s.pilha, w, h, h * .82, w * .05, .4);
+    imagem(c, s.pac[0], w * .34, h * .56, w * .56, -.13); imagem(c, s.pac[1], w * .66, h * .655, w * .56, .10);
+    imagem(c, s.b[0], w * .88, h * .46, w * .24, .5); imagem(c, s.b[1], w * .12, h * .755, w * .24, .3);
+  }
+  function campTesteira(c, w, h, id) {
+    const s = CAMP[id], fr = 47.5 / 138.6, a = w * (1 - fr) / 2; c.fillStyle = s.cor; c.fillRect(0, 0, w, h);
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * fr * .55); g.addColorStop(0, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    logo(c, w / 2, h * .5, h * 1.52, 1); imagem(c, s.b[0], a + h * .32, h * .66, h * .56, -.25); imagem(c, s.b[1], w - a - h * .32, h * .62, h * .52, .25);
+    [a / 2, w - a / 2].forEach(x => { letras(c, s.l1, x, h * .47, 0, { tam: h * .34 }); letras(c, s.l2, x, h * .85, 0, { tam: h * .36, amarelo: 1 }); });
+  }
+  function campRegua(c, w, h, id) { c.fillStyle = CAMP[id].cor; c.fillRect(0, 0, w, h); logo(c, w / 2, h * .5, h * 1.45, 1); c.fillStyle = AMAR; c.fillRect(0, h * .93, w, h * .07); }
+
   // ---------------------------------------------------------------- LED (roteiro de 14 s em laço, testeira e laterais sincronizadas)
   const DUR = 14, CENAS = [[0, 4, 'pergunta'], [4, 6, 'dentaduras'], [6, 8, 'minhocas'], [8, 10, 'beijos'], [10, 12, 'amoras'], [12, 14, 'todas']];
   const QUADROS = [2.6, 5.3, 7.3, 9.3, 11.3, 13.4];
@@ -183,5 +213,5 @@
     const u = t - DEMO.filme; if (u < .45) { normal(c, w, h, tipo, frente); cortina(c, w, h, u / .45, 0, () => tipo === 'lateral' ? cenaLateral(c, w, h, 12 + u, u, 'todas') : cenaTesteira(c, w, h, 12 + u, u, 'todas', frente || .343)); return; }
     tipo === 'lateral' ? cenaLateral(c, w, h, 12 + u, u, 'todas') : cenaTesteira(c, w, h, 12 + u, u, 'todas', frente || .343);
   }
-  window.Arte = { normal, religa, demo, DEMO, carrega, lateral, testeira, verso, versoTesteira, regua, led, DUR, QUADROS, CENAS, SAB, I };
+  window.Arte = { lateralBaixa, versoBaixo, campLateral, campTesteira, campRegua, normal, religa, demo, DEMO, carrega, lateral, testeira, verso, versoTesteira, regua, led, DUR, QUADROS, CENAS, SAB, I };
 })();

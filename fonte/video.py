@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); Q = R + '/fonte/renders/video/f_%04d.png'; LED = R + '/fonte/renders/demo-led/lat_%04d.jpg'
 W, H, FPS, N = 1920, 1080, 24, 432; DES, LIG, FILME = 8 * FPS, round(10.4 * FPS), round(14.4 * FPS)
-bala = ImageFont.truetype(R + '/assets/led/TitanOne-Regular.ttf', 112); corpo = ImageFont.truetype(os.path.expanduser('~/Library/Fonts/SpaceGrotesk-500.ttf'), 34)
+bala = ImageFont.truetype(R + '/assets/led/TitanOne-Regular.ttf', 112); corpo = ImageFont.truetype(R + '/fonte/Barlow-Medium.ttf', 36)
 AM, BR = (255, 228, 26), (255, 255, 255)
 TX = [(0, DES, 'Ligada.', ['O filme da Fini roda na testeira', 'e nas laterais ao mesmo tempo.'], BR), (DES, LIG, 'Desligou.', ['A moldura é impressa.', 'O display continua sendo Fini.'], BR),
       (LIG, FILME, 'Ligou\nde novo.', ['A placa volta na imagem normal,', 'a mesma do display impresso.'], AM), (FILME, N, 'E o filme\nsegue.', ['Sozinho, sem ninguém', 'da loja mexer em nada.'], BR)]
@@ -34,7 +34,7 @@ def quadro(n):
     if c.mean() > 8:                                                   # brilho que vaza da placa
         cl = np.clip(a[..., :3] * al - 120, 0, 255).astype('uint8'); g = Image.new('RGB', (W // 4, H // 4)); g.paste(Image.fromarray(cl).resize((738 // 4, 972 // 4)), (px // 4, py // 4))
         fundo += np.asarray(g.filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR), 'float32') * .22
-    im = Image.fromarray(np.clip(fundo, 0, 255).astype('uint8')).convert('RGBA'); im.alpha_composite(marca, (115, 34))
+    im = Image.fromarray(np.clip(fundo, 0, 255).astype('uint8')).convert('RGBA'); im.alpha_composite(marca, (115, 36))
     for i, (a0, b0, *_) in enumerate(TX):
         if a0 <= f < b0:
             e = 1 if i == 0 and f < 0 else sai((f - a0) / 9); s = 1 - sai((f - b0 + 6) / 6) if b0 < N else 1
