@@ -26,7 +26,7 @@ html = shell.replace('__ICONES__', (S / 'icones.svg').read_text()).replace('__TE
 css_lista = ['base.css', 'layout.css', 'fini.css', 'celular.css']
 css = ''.join((S / f).read_text() for f in css_lista if (S / f).exists())
 (R / 'assets/deck.css').write_text(css)
-(R / 'assets/deck.js').write_text((S / 'deck.js').read_text() + '\n' + (S / 'fini.js').read_text() + '\n' + (S / 'fini2.js').read_text() + '\n' + (S / 'fini3.js').read_text())
+(R / 'assets/deck.js').write_text((S / 'deck.js').read_text() + '\n' + (S / 'fini.js').read_text() + '\n' + (S / 'fini2.js').read_text() + '\n' + (S / 'fini3.js').read_text() + '\n' + (S / 'fini4.js').read_text())
 tudo = html + css + (R / 'assets/deck.js').read_text()
 bad = [x for x in ('—', '–') if x in tudo]
 n = html.count('<section class="tela')

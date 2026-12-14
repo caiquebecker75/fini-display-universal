@@ -1,7 +1,7 @@
 // Gera o PDF do deck: cada página é a tela exata (1600x900, em 2x), no estado final (?pdf=1).
 //   node fonte/gerar-pdf.mjs [endereço do deck] [saída.pdf]
 // O endereço padrão é a prévia local (python3 -m http.server 4702 na cópia do deck).
-// Página 1: capa do PDF (pdf-capa.html) com link para a versão em HTML, a apresentação completa.
+// Página 1: a própria capa, com QR e link para a versão em HTML, a apresentação completa.
 // Tela com botões (temporizador em deck.js): uma página por botão, para o PDF ler cada estado.
 import { chromium } from '/Volumes/hd caique becker/Mac Caique/Projetos/ariuno-videos/node_modules/playwright/index.mjs';
 import { writeFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
@@ -11,7 +11,6 @@ const BASE = (process.argv[2] || 'http://localhost:4791/').replace(/#.*$/, '');
 const SAIDA = process.argv[3] || fileURLToPath(new URL('../fini-display-universal.pdf', import.meta.url));
 const LINK = process.env.LINK || 'https://projetos.75lab.com.br/fini-display-universal/';
 const PAGINA = process.env.PAGINA || '';   // arquivo do deck, a partir de BASE (book.html ou index.html)
-const CAPA = process.env.CAPA || 'pdf-capa.html';
 const TITULO = process.env.TITULO || 'Fini x 75 LAB · Display Universal';
 const PASTA = process.env.PASTA_PAGINAS || '';   // se definida, guarda os JPG de cada página para revisar
 const QUALIDADE = 80;
@@ -47,11 +46,6 @@ async function foto(rotulo, link) {
   console.log('página', paginas.length, rotulo, Math.round(jpg.length / 1024) + ' KB');
 }
 
-// capa do PDF
-await pg.goto(BASE + CAPA, { waitUntil: 'load' });
-await pg.evaluate(() => document.fonts.ready);
-await foto('capa do PDF', LINK);
-
 await pg.goto(BASE + PAGINA + '?pdf=1#1', { waitUntil: 'load' });
 await pg.evaluate(() => document.fonts.ready);
 const total = await pg.evaluate(() => document.querySelectorAll('.tela').length);
@@ -60,7 +54,7 @@ for (let n = 1; n <= total; n++) {
   await pg.waitForFunction((n) => document.querySelector('#cont').textContent.startsWith(String(n).padStart(2, '0')), n);
   await esperaImagens();
   const estados = await pg.evaluate(() => (window.__pdfEstados ? window.__pdfEstados() : 0));
-  if (!estados) { await foto('tela ' + n); continue; }
+  if (!estados) { await foto('tela ' + n, n === 1 ? LINK : ''); continue; }
   await pg.evaluate(() => document.documentElement.classList.add('estados'));
   for (let k = 0; k < estados; k++) {
     await pg.evaluate((k) => window.__pdfEstado(k), k);

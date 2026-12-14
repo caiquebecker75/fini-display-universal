@@ -26,7 +26,7 @@
   /* escolha do display: um 3D só, que troca de modelo, com preço, medida e QR do escolhido */
   qs('.escolha').forEach(function(sec){
     var $=function(i){return document.getElementById(i);},mv=$('ecV'),fig=mv.closest('figure'),im=$('ecI'),f='torre',v='led',viu=false,alvo=[],raf=0,ult=0,t0=performance.now();
-    var M={'torre-impressa':['62 × 65 × 170','180 pacotes','R$ 499','torre-imp-esq'],'torre-led':['62 × 65 × 170','180 pacotes','R$ 1.500','torre-led-esq-0'],'ilha-impressa':['111 × 112 × 170','540 pacotes','R$ 1.996','ilha-imp-esq'],'ilha-led':['111 × 112 × 170','540 pacotes','R$ 6.000','ilha-led-esq-0'],'baixo-impresso':['62 × 65 × 90','70 pacotes','A combinar','baixo-esq']};
+    var M={'torre-impressa':['62 × 65 × 170','180 pacotes','1 módulo','torre-imp-esq'],'torre-led':['62 × 65 × 170','180 pacotes','1 módulo','torre-led-esq-0'],'ilha-impressa':['111 × 112 × 170','540 pacotes','4 módulos','ilha-imp-esq'],'ilha-led':['111 × 112 × 170','540 pacotes','4 módulos','ilha-led-esq-0'],'baixo-impresso':['62 × 65 × 90','70 pacotes','1 módulo baixo','baixo-esq']};
     function id(){return f==='baixo'?'baixo-impresso':f+'-'+v;}
     function mostra(){var k=id(),m=M[k],led=k.slice(-3)==='led';sec.classList.toggle('led',led);sec.classList.toggle('escuro',led);if(sec.classList.contains('ativa'))html.dataset.fundo=led?'escuro':'claro';
       qs('[data-f]',sec).forEach(function(b){b.classList.toggle('on',b.dataset.f===f);});qs('[data-v]',sec).forEach(function(b){b.classList.toggle('on',(b.dataset.v==='led')===led);b.disabled=f==='baixo'&&b.dataset.v==='led';});

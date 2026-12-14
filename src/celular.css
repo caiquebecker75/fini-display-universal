@@ -45,6 +45,18 @@ html.cel,html.cel body{height:auto;overflow-x:hidden;overflow-y:auto;background:
 .cel .vd-b{align-self:flex-start;width:max-content!important}.cel .al-v{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cel .al-v button{position:static;width:auto}.cel .al-v img{height:250px}.cel .al-v b{font-size:34px}.cel .al-v span{font-size:15px}
 .cel .cn-r{padding:26px 22px;border-radius:24px}.cel .cn-r>b{font-size:46px}
 .cel .ct-f{display:grid;height:auto;gap:12px}.cel .ct-f figure{clip-path:none!important;margin:0;height:230px;border-radius:18px}.cel .ct-f figcaption{padding:80px 20px 16px}.cel .ct-f figcaption span{min-height:0;max-width:none}
-.cel .ct-c{display:grid;grid-template-columns:1fr;gap:10px}.cel .ct-c>span{grid-row:auto;font-size:24px}.cel .ct-c p{flex-wrap:wrap}.cel .ct-c i{flex-basis:100%;width:100%;height:26px}.cel .ct-c .b i{flex:none;width:13.8%;flex-basis:13.8%}.cel .ct-c b{font-size:30px}
 .cel .se-t{order:-1}.cel .se-p{position:static;margin-top:18px;width:auto}.cel .se-d{aspect-ratio:693/780;height:auto}.cel .se-i{gap:18px}.cel .se-i img{width:120px;height:120px;border-width:4px}.cel .se-i li{gap:18px}
 .cel .fim-ct span{font-size:16px}.cel .fim-f{font-size:42px!important}.cel .fim-t h2{font-size:60px!important}.cel .fim-x li b{font-size:48px;width:40px}
+.cel .cp-film{display:none!important}
+.cel .vi-v{height:auto!important;overflow:visible;margin-top:0!important}
+.cel .vi-v video{height:auto;aspect-ratio:16/9}
+.cel .vi-v figcaption{position:static;flex-direction:row;margin-top:12px;font-size:20px}.cel .vi-v figcaption img{width:64px;height:64px;border-width:3px}.cel .vi-v figcaption span{margin:0}
+.cel .vi-x{font-size:42px!important;inset:0 0 76px 0}
+.cel .vi-p{display:flex;gap:16px;flex-wrap:wrap}.cel .vi-p li{font-size:24px!important}
+.cel .vi-n dd b{font-size:52px}
+.cel .rv{order:-1;background:#170F52;margin:0 -20px!important;width:calc(100% + 40px)!important;max-width:none!important;padding:30px 20px 34px;transform:none!important}
+.cel .rv>*{position:static!important;width:auto;opacity:1!important;transform:none!important}
+.cel .rv .marcas,.cel .rv .passo{display:none}
+.cel .rv-l{font-size:38px!important}.cel .rv-l span{opacity:1;transform:none;animation:none!important;margin-right:6px}
+.cel .rv-c{white-space:normal;font-size:17px!important;margin:22px 0!important;animation:none!important}.cel .rv-c s{font-size:28px}.cel .rv-c s::after{transform:none;height:4px}
+.cel .rv-p b{font-size:92px}.cel .rv-p span{font-size:26px}.cel .rv-p em{font-size:24px;margin-top:16px}

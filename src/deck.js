@@ -47,6 +47,8 @@
 
   /* passos: blocos .passo aparecem um por clique antes de ir para a próxima tela */
   function avanca(){
+    if(pulaVirada){pulaVirada();return;}
+    if(window.__filme&&window.__filme())return;   /* a abertura está passando: o clique pula para o fim dela */
     const t=telas[atual];
     if(t&&!modoPdf&&!html.classList.contains('cel')&&!trocando){const p=t.querySelector('.passo:not(.on)');if(p){p.classList.add('on');marcaPassos(t);return;}}
     ir(atual+1);
@@ -54,9 +56,19 @@
   function marcaPassos(t){const ps=t.querySelectorAll('.passo');const on=t.querySelectorAll('.passo.on').length;cont.dataset.passos=ps.length&&on<ps.length?'•'.repeat(ps.length-on):'';}
   window.__avanca=avanca;
   const wipe=$('#wipe');let trocando=false;
+  /* data-teaser: uma frase sozinha na tela antes de uma virada. Só indo para a frente, uma vez, e um clique pula */
+  const virada=$('#virada'),jaViu={};let pulaVirada=null;
+  const direto=new URLSearchParams(location.search).has('direto');
+  function viraTela(n){
+    jaViu[n]=1;trocando=true;$('p',virada).innerHTML=telas[n].dataset.teaser;virada.className='vai';html.dataset.virada='1';let fim=0;
+    const t1=setTimeout(()=>pulaVirada&&pulaVirada(),2900);
+    pulaVirada=()=>{if(fim)return;fim=1;clearTimeout(t1);pulaVirada=null;virada.className='vai sai';delete html.dataset.virada;troca(n,260);setTimeout(()=>{virada.className='';trocando=false;},620);};
+  }
+  virada.addEventListener('click',e=>{e.stopPropagation();if(pulaVirada)pulaVirada();});
   function ir(n){
     n=Math.max(0,Math.min(total-1,n));if(n===atual||trocando)return;
     if(atual<0||modoPdf||html.classList.contains('cel')||matchMedia('(prefers-reduced-motion:reduce)').matches){troca(n);return;}
+    if(n===atual+1&&telas[n].dataset.teaser&&!jaViu[n]&&!direto){viraTela(n);return;}
     trocando=true;const cap=telas[n].classList.contains('cap');
     wipe.classList.remove('vai','capitulo');void wipe.offsetWidth;wipe.classList.toggle('capitulo',cap);wipe.classList.add('vai');stage.classList.add('cine');
     const cobre=cap?520:380,sai=cap?1150:860;
